@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curso SICAD Interactivo v4.0</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Paleta de colores inspirada en el sector salud y estilos base */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f9ff; /* sky-50 */
+            color: #374151; /* gray-700 */
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        main#content-panel {
+            background-color: #f0f9ff;
+        }
+        .accent-color { color: #2563eb; } /* blue-600 */
+        .accent-bg { background-color: #2563eb; }
+
+        /* Scrollbar estilizada */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #e0f2fe; }
+        ::-webkit-scrollbar-thumb { background: #9ca3af; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #6b7280; }
+
+        /* Animaciones */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        
+        @keyframes modal-in {
+            from { opacity: 0; transform: translateY(20px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-modal-in { animation: modal-in 0.3s ease-out forwards; }
+
+        @keyframes pulse-glow { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); } 50% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); } }
+        .animate-pulse-glow { animation: pulse-glow 2.5s infinite; }
+        
+        /* Estilos para el contenido del curso */
+        .prose-custom h3 { font-size: 1.25rem; font-weight: 700; margin-top: 1.5em; margin-bottom: 0.5em; color: #1e3a8a; }
+        .prose-custom h4 { font-size: 1.1rem; font-weight: 700; margin-top: 1.5em; margin-bottom: 0.5em; color: #1d4ed8; }
+        .prose-custom p { line-height: 1.7; margin-bottom: 1em; position: relative; z-index: 2; }
+        .prose-custom ul { list-style-position: outside; list-style-type: '⚕️'; margin-bottom: 1em; padding-left: 1.5rem; position: relative; z-index: 2;}
+        .prose-custom li { margin-bottom: 0.5em; padding-left: 0.5rem; }
+        .prose-custom strong { color: #1e40af; font-weight: 600; }
+        .prose-custom code { background-color: #dbeafe; color: #1e40af; padding: 0.2em 0.4em; border-radius: 4px; font-size: 0.9em; }
+        .prose-custom blockquote { border-left: 4px solid #93c5fd; padding-left: 1rem; margin: 1.5em 0; font-style: italic; color: #4b5563; position: relative; z-index: 2; }
+        .prose-custom table { width: 100%; border-collapse: collapse; margin: 1.5em 0; }
+        .prose-custom th, .prose-custom td { border: 1px solid #dbeafe; padding: 0.75rem; text-align: left; }
+        .prose-custom th { background-color: #eff6ff; font-weight: 600; color: #1e40af; }
+        .prose-custom tr:nth-child(even) { background-color: #fbfdff; }
+        .clearfix::after { content: ""; display: table; clear: both; }
+
+        .module-header-gradient { background: linear-gradient(120deg, #dbeafe 0%, #f0f9ff 100%); }
+        
+        /* Estilos del Timeline */
+        .timeline-step { transition: all 0.4s ease-in-out; }
+        .timeline-step-icon { transition: all 0.3s ease-in-out; cursor: pointer; color: #374151; }
+        .timeline-step-completed .timeline-step-icon {
+            background-color: #10b981;
+            color: white;
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.5);
+            border-color: #10b981;
+        }
+        .timeline-step-completed .timeline-line { background-color: #10b981; }
+        .timeline-step-active .timeline-step-icon {
+            background-color: #2563eb;
+            color: white;
+            transform: scale(1.2);
+            border-color: #2563eb;
+        }
+        
+        /* Confetti Animation */
+        .confetti-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; z-index: 100; }
+        .confetti { position: absolute; width: 10px; height: 10px; background: #f00; opacity: 0; animation: confetti-fall 5s forwards; }
+        @keyframes confetti-fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Pantalla de Bienvenida -->
+    <div id="welcome-screen" class="fixed inset-0 bg-gray-900/60 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 text-center animate-modal-in">
+            <i class="ph-first-aid-kit-fill text-5xl accent-color mb-4"></i>
+            <h1 class="text-2xl font-bold text-gray-800 mb-2">Bienvenido al Curso SICAD</h1>
+            <p class="text-gray-500 mb-6">Personaliza tu experiencia de aprendizaje para comenzar.</p>
+            <div class="space-y-4 text-left">
+                 <div>
+                    <label for="nickname-input" class="font-semibold text-sm text-gray-600">¿Cómo te gustaría que te llamemos?</label>
+                    <input type="text" id="nickname-input" class="mt-1 w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400" placeholder="Ej: Ana">
+                </div>
+            </div>
+            <p id="welcome-error" class="text-red-500 text-sm mt-4 h-4"></p>
+            <button id="start-course-btn" class="mt-2 w-full accent-bg text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 transition-all duration-200 shadow-lg hover:shadow-xl">Comenzar Capacitación</button>
+        </div>
+    </div>
+
+    <!-- Contenedor Principal de la App (inicialmente oculto) -->
+    <div id="app-container" class="hidden flex-col md:flex-row">
+        
+        <!-- Columna Izquierda: Navegación Fija -->
+        <nav id="navigation-panel" class="w-full md:w-1/4 lg:w-1/5 bg-white/80 backdrop-blur-sm border-r border-gray-200 p-3 md:p-4 flex flex-col md:h-screen md:sticky md:top-0">
+            <!-- Renderizado dinámico vía JS -->
+        </nav>
+
+        <!-- Columna Derecha: Contenido Principal -->
+        <main id="content-panel" class="w-full md:w-3/4 lg:w-4/5 p-4 sm:p-6 lg:p-8 overflow-y-auto relative">
+            <div id="timeline-container"></div>
+            <div id="dynamic-content-area">
+                <!-- Contenido del curso se insertará aquí -->
+            </div>
+            <div id="confetti-container" class="confetti-container"></div>
+        </main>
+
+    </div>
+    
+    <!-- Botón Flotante (FAB) para Preguntas Rápidas -->
+    <button id="fab-qa" class="hidden fixed bottom-6 right-6 bg-blue-600 hover:bg-blue-700 text-white rounded-full p-4 text-3xl shadow-xl transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-blue-300 z-40 animate-pulse-glow">
+        <span>🧑‍⚕️</span>
+    </button>
+    
+    <!-- Modal: Preguntas Rápidas (Q&A) con IA -->
+    <div id="qa-modal" class="fixed inset-0 bg-gray-900/60 hidden items-center justify-center p-4 z-50 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 relative animate-modal-in" role="dialog" aria-modal="true">
+            <button class="close-modal-btn absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors text-2xl">
+                ❌
+            </button>
+            <h2 class="text-xl font-bold text-gray-800 mb-2 flex items-center"><i class="ph-brain-fill text-blue-500 mr-2"></i> Asistente de Consulta SICAD</h2>
+            <p class="text-sm text-gray-500 mb-4">Pregunta cualquier duda sobre el contenido del curso. La IA responderá usando únicamente la información oficial del SICAD.</p>
+            <textarea id="qa-prompt-input" rows="3" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400 focus:border-transparent transition" placeholder="Ej: ¿Cuáles son los requisitos de una receta para antibióticos?"></textarea>
+            <button id="qa-submit-btn" class="mt-3 w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 transition-all duration-200 flex items-center justify-center shadow-sm hover:shadow-md">
+                <span class="btn-text">Consultar al Experto ✨</span>
+                <i class="ph-spinner-gap ph-lg ml-2 animate-spin hidden"></i>
+            </button>
+            <div id="qa-response-area" class="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200 text-sm max-h-60 overflow-y-auto"></div>
+        </div>
+    </div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    // -------------------------------------
+    // ✨ CONFIGURACIÓN API DE GEMINI
+    // -------------------------------------
+    const GEMINI_API_KEY = 'AIzaSyD5t-Wrt6Y9nuGR41ReLpcKDTt4ErKO7Hs';
+    const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${GEMINI_API_KEY}`;
+    
+    // ----------------------------------------------------
+    // 📚 CONTENIDO COMPLETO DEL DOCUMENTO SICAD PARA LA IA
+    // ----------------------------------------------------
+    const SICAD_FULL_TEXT = `
+        SISTEMA INTEGRAL DE CAPACITACIÓN EN DISPENSACIÓN (SICAD)
+        El Sistema Integral de Capacitación en Dispensación (SICAD) es un curso en línea, totalmente gratuito, diseñado por la Comisión Federal para la Protección contra Riesgos Sanitarios (COFEPRIS). Su objetivo es asistir con calidad y responsabilidad en el proceso de venta y suministro de medicamentos en cumplimiento de la Legislación Sanitaria vigente. Se fundamenta en la 6ta edición del Suplemento para establecimientos dedicados a la venta y suministro de la FEUM.
+
+        Marco Jurídico: Constitución, Ley General de Salud (LGS), Reglamento de Insumos para la Salud (RIS), Acuerdo de venta de antibióticos.
+
+        1. CONCEPTOS BÁSICOS
+        Insumos para la Salud: Incluyen medicamentos (alopáticos, vitamínicos, biotecnológicos, genéricos, de referencia, homeopáticos, herbolarios), dispositivos médicos (equipo médico, prótesis, órtesis, agentes de diagnóstico, insumos odontológicos, material quirúrgico y de curación, productos higiénicos), remedios herbolarios y fórmulas para alimentación enteral especializada.
+        NO son insumos para la salud: Alimentos, suplementos alimenticios, productos milagro, tabaco.
+        Establecimientos: Droguería (prepara y vende magistrales/oficinales), Botica (comercializa especialidades farmacéuticas), Farmacia (comercializa especialidades farmacéuticas, insumos, cosméticos, productos de aseo).
+        Dispensación: Acto profesional farmacéutico de proporcionar medicamentos, usualmente con receta, orientando al paciente sobre su uso correcto.
+
+        2. REQUISITOS PARA LA OPERACIÓN DE FARMACIAS
+        Organización: Propietario y responsable sanitario son corresponsables de cumplir la ley. Deben adquirir insumos con registro sanitario y fecha de caducidad vigente de proveedores establecidos.
+        Personal: Debe estar capacitado. Programa anual de capacitación debe incluir SICAD, PNO, regulación sanitaria, farmacovigilancia, etc. Escolaridad mínima para auxiliar: bachillerato.
+        Documentación Legal y Técnica: Según el tipo de farmacia, se requiere Aviso de funcionamiento o Licencia Sanitaria. Deben tener facturas que amparen la tenencia, libros de control, registros de temperatura, PNOs, etc.
+        Infraestructura: Local independiente, rótulo visible, áreas definidas, acabados sanitarios, mobiliario resistente, control de temperatura y humedad, extintores, y servicios sanitarios adecuados.
+        Procedimientos Normalizados de Operación (PNO): Documentos con instrucciones para realizar operaciones de manera reproducible. Una farmacia debe tener PNOs para: elaboración de PNOs, capacitación, adquisición, recepción, manejo, control de existencias, venta, manejo de antibióticos, devoluciones, limpieza, control de plagas, atención de quejas, farmacovigilancia, etc.
+
+        3. RECEPCIÓN DE INSUMOS
+        Etapas: Se realiza según el PNO correspondiente. Incluye la recepción del paquete colectivo, revisión de la documentación (factura) y revisión física del producto (empaque íntegro, sin daños, fecha de caducidad vigente, lote y registro sanitario correctos). Los insumos deben adquirirse de empresas legalmente establecidas.
+
+        4. MANEJO Y ALMACENAMIENTO
+        Sistema de Acomodo: Usar PCPS (Primeras Caducidades, Primeras Salidas) para medicamentos, y PEPS (Primeras Entradas, Primeras Salidas) para insumos sin caducidad.
+        Clasificación: Separar medicamentos por grupo (controlados, receta, libre venta) y de otros insumos. Los controlados (Fracción I, II, III) deben estar resguardados bajo llave.
+        Condiciones de Almacenaje:
+        - Luz: Proteger de luz directa.
+        - Limpieza: Evitar contaminación, no comer en el área, control de fauna nociva.
+        - Temperatura y Humedad: Registrar diariamente. T. ambiente: 15-30°C. Humedad relativa: máx. 65%.
+        - Red de Frío: Para productos que requieren refrigeración (2-8°C). El refrigerador debe ser exclusivo para medicamentos, con termómetro calibrado y registro de temperatura.
+        Etiquetado y Registro Sanitario: Las etiquetas deben contener denominación genérica y distintiva, lote, fecha de caducidad, vía de administración, leyendas precautorias y el Registro Sanitario asignado por la SSA.
+        Medicamentos Caducos: Prohibida su venta. Constituyen un riesgo sanitario y ambiental. Deben ser manejados como residuos peligrosos a través de un plan de manejo autorizado (ej. SINGREM).
+
+        5. VENTA Y SUMINISTRO (DISPENSACIÓN)
+        Clasificación para Venta y Suministro (Art. 226 LGS):
+        - Fracción I (Estupefacientes): Requieren receta especial con código de barras, expedida por la SSa. Vigencia de 30 días. La receta se retiene.
+        - Fracción II (Psicotrópicos): Requieren receta médica ordinaria, que se retiene en la farmacia y se registra en libros de control. Vigencia de 30 días.
+        - Fracción III (Psicotrópicos): Requieren receta médica que se puede surtir hasta 3 veces. Se sella cada vez y se retiene en la tercera ocasión. Vigencia de 180 días (6 meses).
+        - Fracción IV: Requieren receta médica que puede resurtirse las veces que indique el médico. Aquí se incluyen los antibióticos.
+        - Fracción V: Medicamentos de libre venta, exclusivos para farmacias.
+        - Fracción VI: Medicamentos de libre venta (OTC), pueden venderse en otros establecimientos.
+        Control de Antibióticos: Venta exclusiva contra receta médica. La receta se retiene si es la última vez que se surte (según tratamiento). Se debe sellar con los datos de la farmacia y la cantidad surtida. Los registros y recetas se conservan por 365 días.
+        Receta Médica: Documento emitido por profesionales autorizados (médicos, dentistas, etc.) con cédula profesional. Debe ser legible y contener datos del prescriptor, paciente y medicamento.
+
+        6. FARMACOVIGILANCIA Y TECNOVIGILANCIA
+        Farmacovigilancia: Actividades para detectar, evaluar y prevenir reacciones adversas a medicamentos (RAM). Es una responsabilidad compartida. Se notifican sospechas de RAM a través de herramientas como VigiFlow.
+        Tecnovigilancia: Actividades similares pero para la identificación de incidentes adversos producidos por dispositivos médicos.
+        La notificación es fundamental para proteger la salud de la población.
+    `;
+    
+    // -------------------------------------
+    // 📦 DATOS COMPLETOS DEL CURSO SICAD
+    // -------------------------------------
+    const courseData = [
+        {
+            id: 'm1',
+            title: 'Introducción y Conceptos Básicos',
+            emoji: '💡',
+            icon: 'ph-lightbulb-filament',
+            topics: [
+                {
+                    id: 't1_1',
+                    title: '¿Qué es el SICAD?',
+                    emoji: '🎯',
+                    content: `
+                        <div class="prose-custom clearfix">
+                            <span class="text-8xl float-right opacity-40 -mt-4 mr-4">🏛️</span>
+                            <h3>Sistema Integral de Capacitación en Dispensación</h3>
+                            <p>El <strong>SICAD</strong> es un curso en línea, gratuito, creado por la <strong>COFEPRIS</strong>. Su objetivo principal es asegurar que el personal que trabaja en farmacias asista con <strong>calidad y responsabilidad</strong> en la venta y suministro de medicamentos, siempre cumpliendo con la legislación sanitaria vigente.</p>
+                            <blockquote>Este curso es un referente de buenas prácticas. Acreditarlo no exime del cumplimiento total de la ley. Es indispensable revisar el marco jurídico completo.</blockquote>
+                            <h4>Marco Jurídico de Referencia</h4>
+                            <p>La capacitación se basa en normativas de alto nivel, como la <strong>Ley General de Salud (LGS)</strong> y el <strong>Reglamento de Insumos para la Salud (RIS)</strong>.</p>
+                        </div>`,
+                    activity: { type: 'mcq', question: '¡Ponte a prueba, {name}! ¿Cuál es el objetivo principal del SICAD?', options: ['Fijar los precios de los medicamentos', 'Asistir con calidad y responsabilidad en la venta de medicamentos', 'Reemplazar la Ley General de Salud', 'Certificar a los médicos'], answer: 'Asistir con calidad y responsabilidad en la venta de medicamentos' }
+                },
+                {
+                    id: 't1_2',
+                    title: 'Insumos para la Salud',
+                    emoji: '💊',
+                    content: `
+                        <div class="prose-custom clearfix">
+                             <span class="text-7xl float-left opacity-40 mr-6 mt-2">🧪</span>
+                            <h3>¿Qué son y cuáles son?</h3>
+                            <p>Los <strong>Insumos para la Salud</strong> son una categoría amplia de productos regulados. Es crucial saber identificarlos y diferenciarlos de otros productos que se venden en la farmacia.</p>
+                            <h4>Tabla Comparativa: Insumos vs. NO Insumos</h4>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>✅ SÍ es un Insumo para la Salud</th>
+                                        <th>❌ NO es un Insumo para la Salud</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Medicamentos</strong> (Alopáticos, Herbolarios, etc.)</td>
+                                        <td><strong>Suplementos Alimenticios</strong> (su fin es complementar la dieta)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Dispositivos Médicos</strong> (Termómetros, gasas, prótesis)</td>
+                                        <td><strong>Productos Milagro</strong> (prometen curas sin base científica)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Remedios Herbolarios</strong> (con registro)</td>
+                                        <td>Alimentos y Bebidas</td>
+                                    </tr>
+                                     <tr>
+                                        <td>Agentes de diagnóstico (ej. pruebas de embarazo)</td>
+                                        <td>Productos de tabaco</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>`,
+                    activity: { type: 'mcq', question: 'Según la tabla, {name}, ¿cuál de los siguientes SÍ es un "Insumo para la Salud"?', options: ['Bebida energizante', 'Un suplemento alimenticio', 'Un agente de diagnóstico', 'Un producto milagro'], answer: 'Un agente de diagnóstico' }
+                },
+                {
+                    id: 't1_3',
+                    title: 'Tipos de Establecimientos',
+                    emoji: '🏪',
+                    content: `
+                        <div class="prose-custom clearfix">
+                            <h3>Farmacia, Botica y Droguería</h3>
+                            <p>Aunque a menudo se usan como sinónimos, la Ley General de Salud los diferencia claramente según sus funciones. ¡Veamos sus diferencias clave!</p>
+                             <table>
+                                <thead>
+                                    <tr>
+                                        <th>Establecimiento</th>
+                                        <th>Función Principal</th>
+                                        <th>Característica Clave</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Farmacia 🏢</strong></td>
+                                        <td>Comercializa especialidades farmacéuticas, insumos, cosméticos y productos de aseo.</td>
+                                        <td>La más completa en variedad de productos.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Botica ⚗️</strong></td>
+                                        <td>Comercializa especialidades farmacéuticas e insumos para la salud.</td>
+                                        <td>Más enfocada en medicamentos que una farmacia.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Droguería 🧪</strong></td>
+                                        <td>Además de comercializar, <strong>prepara y expende</strong> medicamentos magistrales y oficinales.</td>
+                                        <td><strong>¡Puede preparar fórmulas!</strong> Es su gran diferenciador.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <blockquote>La farmacia es a menudo el primer eslabón en la cadena de salud, un punto de orientación y bienestar para la comunidad.</blockquote>
+                        </div>`,
+                    activity: { type: 'fill-in-blank', question: '{name}, el establecimiento que, además de vender, puede preparar medicamentos magistrales se llama ____.', answer: 'Droguería' }
+                }
+            ]
+        },
+        {
+            id: 'm2',
+            title: 'Operación de la Farmacia',
+            emoji: '📋',
+            icon: 'ph-clipboard-text',
+            topics: [
+                {
+                    id: 't2_1',
+                    title: 'Personal y Responsabilidades',
+                    emoji: '🧑‍⚕️',
+                    content: `
+                        <div class="prose-custom clearfix">
+                            <span class="text-9xl float-right opacity-40 -mt-8">👥</span>
+                            <h3>El Equipo Humano y sus Deberes</h3>
+                            <p>El personal es el corazón de la farmacia. No solo deben estar presentes, sino altamente capacitados. El <strong>Propietario</strong> y el <strong>Responsable Sanitario</strong> son corresponsables de que todo funcione según la ley.</p>
+                            <h4>Capacitación Anual Obligatoria</h4>
+                            <p>Todo el personal debe recibir capacitación y ser evaluado al menos una vez al año en temas como:</p>
+                            <ul>
+                                <li>Manejo y control de medicamentos.</li>
+                                <li><strong>Este curso (SICAD)</strong>.</li>
+                                <li>Procedimientos Normalizados de Operación (PNO).</li>
+                                <li>Normas de seguridad e higiene.</li>
+                                <li>Regulación Sanitaria aplicable y manejo de recetas.</li>
+                                <li>Farmacovigilancia y Tecnovigilancia.</li>
+                            </ul>
+                            <p>La escolaridad mínima para un auxiliar no profesional es de <strong>bachillerato</strong>.</p>
+                        </div>`,
+                    activity: { type: 'mcq', question: '{name}, ¿cuál es la escolaridad mínima para un auxiliar no profesional?', options: ['Primaria', 'Secundaria', 'Bachillerato', 'Licenciatura'], answer: 'Bachillerato' }
+                },
+                {
+                    id: 't2_2',
+                    title: 'Documentación Legal y Técnica',
+                    emoji: '📄',
+                    content: `
+                        <div class="prose-custom clearfix">
+                             <span class="text-8xl float-left opacity-40 mr-6 -mt-4">🗂️</span>
+                            <h3>El Papeleo que te Protege</h3>
+                            <p>Toda farmacia debe tener documentos que acrediten su legalidad. La falta de estos es una falta grave. El tipo de permiso depende de los productos que manejes.</p>
+                            <h4>¿Aviso de Funcionamiento o Licencia Sanitaria?</h4>
+                             <table>
+                                <thead>
+                                    <tr>
+                                        <th>Establecimiento</th>
+                                        <th>Permiso Requerido</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Farmacia sin controlados ni biológicos</td>
+                                        <td>✅ Aviso de Funcionamiento</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Farmacia con venta de medicamentos controlados (Frac. I, II, III), vacunas, hemoderivados.</td>
+                                        <td>🚨 <strong>Licencia Sanitaria</strong> + Aviso de Responsable Sanitario</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Droguería (que prepara fórmulas)</td>
+                                        <td>🚨 <strong>Licencia Sanitaria</strong> + Aviso de Responsable Sanitario</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <p>Además, siempre debes tener a la mano: <strong>facturas</strong> de todos los insumos, <strong>libros de control</strong> actualizados, la <strong>FEUM vigente</strong>, y todos tus <strong>PNOs</strong>.</p>
+                        </div>`,
+                    activity: { type: 'mcq', question: 'Si una farmacia quiere vender medicamentos de Fracción II, ¿qué permiso necesita, {name}?', options: ['Permiso municipal', 'Aviso de Funcionamiento', 'Licencia Sanitaria', 'Carta de la FEUM'], answer: 'Licencia Sanitaria'}
+                },
+                {
+                    id: 't2_3',
+                    title: 'Infraestructura y PNOs',
+                    emoji: '🏗️',
+                    content: `
+                        <div class="prose-custom clearfix">
+                            <span class="text-8xl float-left opacity-40 mr-6">⚙️</span>
+                            <h3>El Espacio Físico y las Reglas del Juego</h3>
+                            <p>La infraestructura de la farmacia debe garantizar la conservación de los insumos. Los <strong>Procedimientos Normalizados de Operación (PNO)</strong> son el "manual de instrucciones" de la farmacia, describiendo cada tarea paso a paso.</p>
+                            <h4>Checklist de Infraestructura Básica:</h4>
+                            <ul>
+                                <li>✅ Ser <strong>independiente</strong> de cualquier otra razón social o casa habitación.</li>
+                                <li>✅ Tener un <strong>rótulo</strong> visible con nombre, giro y horario.</li>
+                                <li>✅ Pisos, muros y techos de <strong>acabados lisos</strong> y lavables.</li>
+                                <li>✅ Área de almacenamiento ventilada, con control de <strong>temperatura y humedad</strong>.</li>
+                                <li>✅ Mobiliario limpio, en buen estado y separado del piso (mínimo 20 cm).</li>
+                                <li>✅ Extintores vigentes y señalización de seguridad.</li>
+                            </ul>
+                            <blockquote>Los PNO son el pilar del buen funcionamiento y deben cumplirse permanentemente. ¡No son opcionales!</blockquote>
+                        </div>`,
+                    activity: { type: 'fill-in-blank', question: '{name}, los documentos con instrucciones para cada operación se conocen como ____.', answer: 'PNO' }
+                }
+            ]
+        },
+        {
+            id: 'm3',
+            title: 'Recepción y Almacenamiento',
+            emoji: '📦',
+            icon: 'ph-archive-box',
+            topics: [
+                {
+                    id: 't3_1',
+                    title: 'Recepción de Insumos',
+                    emoji: '🚚',
+                    content: `
+                        <div class="prose-custom clearfix">
+                             <span class="text-9xl float-right opacity-40 -mt-8">📥</span>
+                            <h3>El Primer Filtro de Calidad</h3>
+                            <p>La recepción es un proceso crítico. Aquí se verifica que lo que entra a la farmacia cumpla con todos los requisitos. Se debe seguir el PNO de Recepción.</p>
+                            <h4>Pasos Clave en la Recepción:</h4>
+                            <ol>
+                                <li><strong>Revisión del Paquete (Bulto):</strong> Verificar que llegue cerrado y sin alteraciones.</li>
+                                <li><strong>Revisión de Documentación:</strong> Cotejar la factura con el pedido. Debe ser legible y correcta.</li>
+                                <li><strong>Revisión Física del Producto:</strong> Este es el paso más importante. Se debe verificar para CADA insumo:
+                                    <ul>
+                                        <li><span class="text-2xl mr-2">🔎</span>Empaque íntegro, sin daños ni derrames.</li>
+                                        <li><span class="text-2xl mr-2">🗓️</span><strong>Fecha de caducidad vigente</strong>.</li>
+                                        <li><span class="text-2xl mr-2">#️⃣</span>Número de <strong>lote</strong> y <strong>Registro Sanitario</strong> visibles.</li>
+                                    </ul>
+                                </li>
+                            </ol>
+                            <blockquote>Cualquier producto dañado, caduco o incorrecto debe ser <strong>separado inmediatamente</strong> en el área de devoluciones.</blockquote>
+                        </div>`,
+                    activity: { type: 'mcq', question: '{name}, si un medicamento llega con la caja rota y caducidad borrosa, ¿qué haces?', options: ['Lo acepto y lo pongo en oferta', 'Lo separo para devolverlo', 'Le pego una nueva etiqueta', 'Le pregunto al médico'], answer: 'Lo separo para devolverlo' }
+                },
+                {
+                    id: 't3_2',
+                    title: 'Sistemas de Acomodo',
+                    emoji: '🔄',
+                    content: `
+                        <div class="prose-custom clearfix">
+                            <h3>Un Lugar para Cada Cosa</h3>
+                            <p>El acomodo de medicamentos sigue sistemas lógicos para asegurar la rotación correcta del inventario y evitar pérdidas por caducidad.</p>
+                            <h4>PCPS vs. PEPS</h4>
+                             <table>
+                                <thead>
+                                    <tr>
+                                        <th>Sistema</th>
+                                        <th>Significado</th>
+                                        <th>¿Cuándo se usa?</th>
+                                        <th>Principio</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>PCPS</strong></td>
+                                        <td>Primeras Caducidades, Primeras Salidas</td>
+                                        <td>✅ Para <strong>TODOS</strong> los productos con fecha de caducidad.</td>
+                                        <td>El producto que caduca <strong>antes</strong>, sale <strong>primero</strong>.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>PEPS</strong></td>
+                                        <td>Primeras Entradas, Primeras Salidas</td>
+                                        <td>⚠️ Para productos <strong>SIN</strong> fecha de caducidad (ej. algunos dispositivos médicos).</td>
+                                        <td>El producto que llegó <strong>antes</strong>, sale <strong>primero</strong>.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <p>Además, los medicamentos se organizan por <strong>grupo</strong> (controlados bajo llave 🔐), <strong>orden alfabético</strong> y se deben <strong>separar los caducos</strong> en un área designada.</p>
+                        </div>`,
+                    activity: { type: 'fill-in-blank', question: '{name}, el sistema de acomodo para medicamentos con fecha de vencimiento es ____.', answer: 'PCPS' }
+                },
+                {
+                    id: 't3_3',
+                    title: 'Condiciones de Almacenaje',
+                    emoji: '🌡️',
+                    content: `
+                        <div class="prose-custom clearfix">
+                             <span class="text-9xl float-right opacity-40 -mt-8">☀️</span>
+                            <h3>Temperatura, Humedad y Luz</h3>
+                            <p>Los factores ambientales pueden degradar un medicamento. Es obligatorio controlarlos y registrarlos.</p>
+                             <h4>Rangos de Temperatura Definidos</h4>
+                             <ul>
+                                 <li><strong>Congelación:</strong> -25°C a -10°C</li>
+                                 <li><strong>Refrigeración:</strong> 2°C a 8°C</li>
+                                 <li><strong>Lugar Fresco:</strong> 8°C a 15°C</li>
+                                 <li><strong>Temperatura Ambiente:</strong> 15°C a 30°C (o 20-25°C si así lo indica la etiqueta)</li>
+                             </ul>
+                            <p>La <strong>humedad relativa</strong> no debe ser mayor al <strong>65%</strong>. Es obligatorio tener un termohigrómetro calibrado y llevar un <strong>registro diario</strong> de las condiciones.</p>
+                        </div>`,
+                    activity: { type: 'mcq', question: '{name}, ¿cuál es el límite máximo de humedad relativa para el almacenamiento?', options: ['40%', '50%', '65%', '80%'], answer: '65%' }
+                },
+                {
+                    id: 't3_4',
+                    title: 'Manejo de la Red de Frío',
+                    emoji: '❄️',
+                    content: `
+                        <div class="prose-custom clearfix">
+                             <span class="text-8xl float-left opacity-40 mr-6 -mt-4">🧊</span>
+                            <h3>La Cadena que no se Puede Romper</h3>
+                            <p>La <strong>Red de Frío</strong> es un sistema que garantiza la temperatura controlada (usualmente entre <strong>2°C y 8°C</strong>) de medicamentos como insulinas y vacunas.</p>
+                            <h4>Checklist para tu Refrigerador:</h4>
+                            <ul>
+                                <li>✅ <strong>Uso exclusivo</strong> para medicamentos. ¡Nunca guardes alimentos o bebidas! 🥪❌</li>
+                                <li>✅ <strong>Termómetro calibrado</strong> y visible.</li>
+                                <li>✅ <strong>Bitácora de registro</strong> de temperatura (mínimo 2 veces al día).</li>
+                                <li>✅ Plan de contingencia para fallas eléctricas (planta de luz o hieleras calificadas).</li>
+                                <li>✅ Acomodo correcto: Nada en la puerta ni pegado a las paredes.</li>
+                            </ul>
+                        </div>`,
+                    activity: { type: 'mcq', question: '{name}, ¿cuál es el rango de temperatura estándar para la Red de Frío?', options: ['-10°C a 0°C', '0°C a 5°C', '2°C a 8°C', '8°C a 15°C'], answer: '2°C a 8°C' }
+                },
+                {
+                    id: 't3_5',
+                    title: 'Manejo de Medicamentos Caducos',
+                    emoji: '🗑️',
+                    content: `
+                        <div class="prose-custom clearfix">
+                            <span class="text-8xl float-left opacity-40 mr-6">☣️</span>
+                            <h3>Un Riesgo Sanitario y Ambiental</h3>
+                            <p>La venta de medicamentos caducos está <strong>estrictamente prohibida</strong> y se sanciona. Estos productos son peligrosos porque:</p>
+                            <ul>
+                                <li>Pierden su <strong>actividad terapéutica</strong>.</li>
+                                <li>Pueden generar <strong>sustancias tóxicas</strong>.</li>
+                                <li>Si se tiran a la basura, <strong>contaminan el agua y el suelo</strong>.</li>
+                                <li>Pueden ser desviados al <strong>mercado ilegal</strong>.</li>
+                            </ul>
+                            <h3>¿Qué hacer con ellos?</h3>
+                            <p>Deben gestionarse a través de un <strong>Plan de Manejo</strong> autorizado por SEMARNAT. El más común es <strong>SINGREM</strong>, que instala contenedores especiales 🚮 en las farmacias para que el público y la farmacia los depositen para su destrucción ecológica y segura.</p>
+                        </div>`,
+                    activity: { type: 'mcq', question: '¿Cuál es la forma correcta de desechar los medicamentos caducos, {name}?', options: ['Tirarlos a la basura', 'Dárselos a un proveedor', 'Usar un Plan de Manejo autorizado como SINGREM', 'Verterlos en el drenaje'], answer: 'Usar un Plan de Manejo autorizado como SINGREM' }
+                }
+            ]
+        },
+        {
+            id: 'm4',
+            title: 'Venta y Suministro',
+            emoji: '🛒',
+            icon: 'ph-shopping-cart-simple',
+            topics: [
+                {
+                    id: 't4_1',
+                    title: 'Clasificación para Venta (Art. 226 LGS)',
+                    emoji: '🗂️',
+                    content: `
+                        <div class="prose-custom clearfix">
+                            <h3>Las 6 Fracciones que Debes Dominar</h3>
+                            <p>El Artículo 226 de la Ley General de Salud es la piedra angular de la dispensación. Clasifica los medicamentos en seis fracciones según los requisitos para su venta. ¡Apréndetelas bien!</p>
+                            <table>
+                              <thead>
+                                <tr>
+                                  <th>Fracción</th>
+                                  <th>Tipo de Medicamento</th>
+                                  <th>Requiere Receta</th>
+                                  <th>Ejemplo</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                <tr>
+                                  <td><strong>I</strong></td>
+                                  <td>Estupefacientes</td>
+                                  <td><strong>Sí, especial</strong> con código de barras, se retiene.</td>
+                                  <td>Morfina, Fentanilo</td>
+                                </tr>
+                                <tr>
+                                  <td><strong>II</strong></td>
+                                  <td>Psicotrópicos</td>
+                                  <td><strong>Sí, ordinaria</strong>, se retiene a la 1ra vez.</td>
+                                  <td>Diazepam, Clonazepam</td>
+                                </tr>
+                                <tr>
+                                  <td><strong>III</strong></td>
+                                  <td>Psicotrópicos</td>
+                                  <td><strong>Sí, ordinaria</strong>, se surte hasta 3 veces.</td>
+                                  <td>Fenobarbital, Amitriptilina</td>
+                                </tr>
+                                <tr>
+                                  <td><strong>IV</strong></td>
+                                  <td>Antibióticos y otros</td>
+                                  <td><strong>Sí, ordinaria</strong>, resurtible.</td>
+                                  <td>Amoxicilina, Losartán</td>
+                                </tr>
+                                <tr>
+                                  <td><strong>V</strong></td>
+                                  <td>Libre Venta (OTC)</td>
+                                  <td>No, pero <strong>sólo en farmacias</strong>.</td>
+                                  <td>Naproxeno/Paracetamol</td>
+                                </tr>
+                                <tr>
+                                  <td><strong>VI</strong></td>
+                                  <td>Libre Venta (OTC)</td>
+                                  <td>No, en farmacias y otros comercios.</td>
+                                  <td>Paracetamol, Ibuprofeno</td>
+                                </tr>
+                              </tbody>
+                            </table>
+                        </div>`,
+                    activity: { type: 'mcq', question: '{name}, un antibiótico como la Amoxicilina, ¿a qué fracción pertenece?', options: ['Fracción I', 'Fracción II', 'Fracción IV', 'Fracción VI'], answer: 'Fracción IV' }
+                },
+                {
+                    id: 't4_2',
+                    title: 'Dispensación de Controlados',
+                    emoji: '🔒',
+                    content: `
+                        <div class="prose-custom clearfix">
+                             <span class="text-9xl float-right opacity-40 -mt-8">🔑</span>
+                            <h3>Máxima Seguridad y Control</h3>
+                            <p>Estos medicamentos tienen un alto potencial de abuso, por lo que su control es el más estricto. Un error aquí puede tener consecuencias legales graves.</p>
+                            <h4>Fracción I (Estupefacientes)</h4>
+                             <p>Requieren <strong>receta especial</strong> con código de barras, con vigencia de 30 días. Se surte una vez y <strong>se retiene</strong>. Se debe registrar el surtido en el sistema de COFEPRIS y en los libros de control.</p>
+                            <h4>Fracción II (Psicotrópicos)</h4>
+                             <p>Requieren receta ordinaria, con vigencia de 30 días. Se surte una sola vez y <strong>se retiene</strong>. Se registra en los libros de control.</p>
+                             <h4>Fracción III (Psicotrópicos)</h4>
+                            <p>Requieren receta ordinaria, con vigencia de 6 meses. Se puede surtir hasta <strong>3 veces</strong>. Se debe sellar la receta en cada surtido, y en la tercera ocasión, <strong>se retiene</strong>.</p>
+                        </div>`,
+                    activity: { type: 'mcq', question: '{name}, un cliente te presenta una receta de Fracción III por segunda vez. ¿Qué haces?', options: ['Retengo la receta', 'Sello, surto y devuelvo la receta', 'Niego la venta', 'Pido una receta especial'], answer: 'Sello, surto y devuelvo la receta' }
+                },
+                {
+                    id: 't4_3',
+                    title: 'Control Especial de Antibióticos',
+                    emoji: '🔬',
+                    content: `
+                        <div class="prose-custom clearfix">
+                             <span class="text-9xl float-left opacity-40 mr-6 -mt-4">🦠</span>
+                            <h3>Combatiendo la Resistencia Bacteriana</h3>
+                            <p>Desde el "Acuerdo" de 2010, la venta de antibióticos se controla para evitar la autoprescripción, una de las principales causas de la resistencia bacteriana.</p>
+                            <h4>Reglas de Oro para Dispensar Antibióticos:</h4>
+                            <ul>
+                                <li>Venta <strong>únicamente contra receta médica</strong>. ¡Sin excepciones!</li>
+                                <li>La receta se sella cada vez que se surte, indicando la cantidad y la fecha.</li>
+                                <li>La receta <strong>se retiene cuando se surte por última vez</strong> el tratamiento (sea parcial o total).</li>
+                                <li>Las recetas retenidas deben conservarse por <strong>365 días</strong>.</li>
+                                <li>Se debe llevar un registro de entradas y salidas (libro o sistema electrónico).</li>
+                            </ul>
+                        </div>`,
+                    activity: { type: 'mcq', question: '¿Por cuánto tiempo deben conservarse las recetas de antibióticos retenidas, {name}?', options: ['30 días', '180 días', '365 días', '3 años'], answer: '365 días' }
+                },
+                {
+                    id: 't4_4',
+                    title: 'La Receta Médica',
+                    emoji: '✍️',
+                    content: `
+                        <div class="prose-custom clearfix">
+                            <span class="text-8xl float-left opacity-40 mr-6">👨‍⚕️</span>
+                            <h3>El Documento Legal</h3>
+                            <p>La receta es la instrucción de un profesional de la salud autorizado. Validarla es tu responsabilidad. No puedes surtir recetas que no cumplan los requisitos.</p>
+                            <h4>Checklist para una Receta Válida:</h4>
+                            <ul>
+                                <li>✅ <strong>Datos del prescriptor:</strong> Nombre completo, domicilio, <strong>Cédula Profesional</strong> y <strong>firma autógrafa</strong>.</li>
+                                <li>✅ <strong>Fecha</strong> de expedición.</li>
+                                <li>✅ <strong>Datos del paciente:</strong> Nombre y edad.</li>
+                                <li>✅ <strong>Datos del medicamento:</strong> Denominación genérica (obligatoria) y/o distintiva, dosis, presentación, vía de administración, frecuencia y duración del tratamiento.</li>
+                            </ul>
+                            <blockquote>Si una receta es ilegible o le falta la firma o la cédula profesional, <strong>NO debes surtirla</strong>. Debes orientar amablemente al paciente para que contacte a su médico.</blockquote>
+                        </div>`,
+                    activity: { type: 'fill-in-blank', question: '{name}, un dato del médico que NO puede faltar en una receta para que sea válida es su nombre, firma y número de ____ Profesional.', answer: 'Cédula' }
+                }
+            ]
+        },
+        {
+            id: 'm5',
+            title: 'Farmacovigilancia y Cierre',
+            emoji: '📡',
+            icon: 'ph-broadcast',
+            topics: [
+                {
+                    id: 't5_1',
+                    title: 'Farmacovigilancia y Tecnovigilancia',
+                    emoji: '⚠️',
+                    content: `
+                        <div class="prose-custom clearfix">
+                            <h3>Vigilando la Seguridad Después de la Venta</h3>
+                            <p>La seguridad de un insumo se sigue evaluando incluso después de que sale al mercado. La farmacia juega un papel clave en este proceso al ser el primer contacto con el paciente.</p>
+                            <ul>
+                                <li><strong>Farmacovigilancia:</strong> Actividades para <strong>detectar, evaluar y prevenir</strong> las Reacciones Adversas a Medicamentos (RAM).</li>
+                                <li><strong>Tecnovigilancia:</strong> Es el mismo concepto, pero para <strong>incidentes adversos</strong> producidos por Dispositivos Médicos.</li>
+                            </ul>
+                            <h3>¿Cómo Participar?</h3>
+                            <p>Si un cliente te reporta que un medicamento le causó un efecto inesperado (sospecha de RAM), tienes la responsabilidad de orientarlo sobre cómo notificarlo a COFEPRIS. La farmacia debe tener a la vista un cartel que informe al público cómo y dónde reportar. <span class="text-5xl ml-4">📢</span></p>
+                        </div>`,
+                    activity: { type: 'mcq', question: '{name}, la actividad de detectar y prevenir reacciones adversas a los medicamentos se llama:', options: ['Auditoría Sanitaria', 'Control de Calidad', 'Farmacovigilancia', 'Tecnología Farmacéutica'], answer: 'Farmacovigilancia' }
+                },
+                {
+                    id: 't5_2',
+                    title: 'Final del Curso',
+                    emoji: '🎓',
+                    content: `
+                        <div class="prose-custom clearfix">
+                             <span class="text-9xl float-right opacity-40 -mt-8">🎉</span>
+                            <h3>¡Felicidades por completar tu capacitación!</h3>
+                            <p>Has recorrido los puntos más importantes del Sistema Integral de Capacitación en Dispensación. Ahora tienes las herramientas fundamentales para realizar tu labor con profesionalismo, calidad y apegado a la normativa.</p>
+                            <blockquote>El aprendizaje es un proceso continuo. La regulación sanitaria está en constante actualización. Mantente informado y consulta siempre las fuentes oficiales como la página de COFEPRIS y la FEUM.</blockquote>
+                            <h4>Siguientes Pasos</h4>
+                            <p>Completar este curso de preparación es el primer gran paso. Ahora estás listo para el siguiente desafío: realizar el examen oficial para obtener tu constancia.</p>
+                        </div>`,
+                    activity: { type: 'final' }
+                }
+            ]
+        }
+    ];
+
+    // -------------------------------------
+    // ⚙️ LÓGICA DE LA APLICACIÓN
+    // -------------------------------------
+
+    const welcomeScreen = document.getElementById('welcome-screen');
+    const appContainer = document.getElementById('app-container');
+    const startCourseBtn = document.getElementById('start-course-btn');
+    const nicknameInput = document.getElementById('nickname-input');
+    const welcomeError = document.getElementById('welcome-error');
+    const navPanel = document.getElementById('navigation-panel');
+    const contentArea = document.getElementById('dynamic-content-area');
+    const timelineContainer = document.getElementById('timeline-container');
+    const confettiContainer = document.getElementById('confetti-container');
+    const fabQA = document.getElementById('fab-qa');
+    const qaModal = document.getElementById('qa-modal');
+    const qaPromptInput = document.getElementById('qa-prompt-input');
+    const qaSubmitBtn = document.getElementById('qa-submit-btn');
+    const qaResponseArea = document.getElementById('qa-response-area');
+
+    let user = { nickname: '' };
+    let progress = {};
+    let currentTopicId = null;
+
+    startCourseBtn.addEventListener('click', () => {
+        const nickname = nicknameInput.value.trim();
+        if (nickname.length < 2) {
+            welcomeError.textContent = 'Por favor, ingresa un nombre.';
+            return;
+        }
+        user.nickname = nickname;
+        welcomeScreen.classList.add('hidden');
+        appContainer.classList.remove('hidden');
+        appContainer.classList.add('flex');
+        fabQA.classList.remove('hidden');
+        initCourse();
+    });
+
+    function initCourse() {
+        courseData.forEach(module => {
+            module.topics.forEach(topic => {
+                progress[topic.id] = { completed: false, unlocked: false };
+            });
+        });
+        const firstTopicId = courseData[0].topics[0].id;
+        progress[firstTopicId].unlocked = true;
+        renderNavigation();
+        selectTopic(firstTopicId);
+    }
+    
+    function restartCourse() {
+        confettiContainer.innerHTML = '';
+        welcomeError.textContent = '';
+        nicknameInput.value = '';
+        appContainer.classList.add('hidden');
+        fabQA.classList.add('hidden');
+        welcomeScreen.classList.remove('hidden');
+    }
+
+    function renderNavigation() {
+        let navHTML = `
+            <div class="flex items-center mb-6">
+                <i class="ph-first-aid-kit-fill text-3xl accent-color mr-3"></i>
+                <div>
+                    <h1 class="text-xl font-bold text-gray-800">Curso SICAD</h1>
+                    <p class="text-xs text-gray-500">Dispensación de Insumos</p>
+                </div>
+            </div>
+            <div class="flex-grow overflow-y-auto pr-2">`;
+        courseData.forEach(module => {
+            navHTML += `
+                <div class="mb-6">
+                    <h2 class="flex items-center text-lg font-bold text-gray-800 mb-3">
+                        <span class="mr-2">${module.emoji}</span> ${module.title}
+                    </h2>
+                    <ul class="space-y-1 border-l-2 border-blue-100 ml-3 pl-3">`;
+            module.topics.forEach(topic => {
+                const isCompleted = progress[topic.id].completed;
+                const isUnlocked = progress[topic.id].unlocked;
+                const isActive = topic.id === currentTopicId;
+                let lockIcon = isUnlocked ? '' : '<i class="ph-lock-simple-fill text-gray-400 ml-auto"></i>';
+                let statusIcon = isCompleted ? '<i class="ph-check-circle-fill text-green-500 text-base"></i>' : `<i class="ph-circle-dotted text-base text-gray-400"></i>`;
+                let textColor = isUnlocked ? 'text-gray-600 hover:text-blue-600' : 'text-gray-400 cursor-not-allowed';
+                let bgColor = isActive ? 'bg-blue-100' : (isUnlocked ? 'hover:bg-blue-50' : '');
+                navHTML += `
+                    <li>
+                        <a href="#" class="flex items-center p-2 rounded-md transition-colors duration-200 ${bgColor} ${textColor}" data-topic-id="${topic.id}">
+                            ${statusIcon}
+                            <span class="ml-2 font-medium text-sm">${topic.title}</span>
+                            ${lockIcon}
+                        </a>
+                    </li>`;
+            });
+            navHTML += `</ul></div>`;
+        });
+        navHTML += `</div>`;
+        navPanel.innerHTML = navHTML;
+        navPanel.querySelectorAll('a[data-topic-id]').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const topicId = link.dataset.topicId;
+                if (progress[topicId].unlocked) selectTopic(topicId);
+            });
+        });
+    }
+
+    function renderTimeline() {
+        const allTopics = courseData.flatMap(m => m.topics);
+        const currentTopicIndex = allTopics.findIndex(t => t.id === currentTopicId);
+        let timelineHTML = '<div class="flex items-center mb-8">';
+        allTopics.forEach((topic, index) => {
+            const isCompleted = progress[topic.id].completed;
+            const isActive = index === currentTopicIndex;
+            const stepClass = isCompleted ? 'timeline-step-completed' : (isActive ? 'timeline-step-active' : '');
+            const iconContent = isCompleted ? '✅' : index + 1;
+            timelineHTML += `
+                <div class="timeline-step flex-shrink-0 ${stepClass}">
+                    <div class="timeline-step-icon w-8 h-8 rounded-full flex items-center justify-center font-bold bg-white border-2 border-gray-300" data-topic-id="${topic.id}">
+                        ${iconContent}
+                    </div>
+                </div>`;
+            if (index < allTopics.length - 1) {
+                const lineClass = progress[allTopics[index + 1].id].unlocked ? 'bg-green-500' : 'bg-gray-300';
+                timelineHTML += `<div class="timeline-line flex-grow h-1 ${lineClass} transition-colors duration-500"></div>`;
+            }
+        });
+        timelineHTML += '</div>';
+        timelineContainer.innerHTML = timelineHTML;
+        timelineContainer.querySelectorAll('.timeline-step-icon').forEach(icon => {
+            icon.addEventListener('click', () => {
+                const topicId = icon.dataset.topicId;
+                if (progress[topicId].unlocked) selectTopic(topicId);
+            });
+        });
+    }
+    
+    function renderContent() {
+        const module = courseData.find(m => m.topics.some(t => t.id === currentTopicId));
+        const topic = module.topics.find(t => t.id === currentTopicId);
+        let contentHTML = `
+            <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-lg animate-fade-in">
+                <div class="module-header-gradient -m-8 mb-6 p-8 rounded-t-2xl border-b border-gray-200">
+                    <p class="text-sm font-semibold text-blue-700 mb-1">${module.title}</p>
+                    <h2 class="text-3xl font-bold text-gray-800">${topic.emoji} ${topic.title}</h2>
+                </div>
+                <div class="content-body clearfix">
+                    ${topic.content}
+                </div>
+                ${renderActivity(topic.activity)}
+            </div>`;
+        contentArea.innerHTML = contentHTML;
+        document.getElementById('activity-form')?.addEventListener('submit', handleActivitySubmit);
+        document.getElementById('restart-course-btn')?.addEventListener('click', restartCourse);
+    }
+
+    function renderActivity(activity) {
+        if (!activity) return '';
+        if (activity.type === 'final') return renderFinalScreen();
+
+        const personalizedQuestion = activity.question.replace('{name}', user.nickname);
+
+        let activityHTML = `
+            <div class="mt-10 pt-6 border-t border-dashed border-gray-300">
+                <h3 class="text-lg font-bold text-gray-800 flex items-center mb-4"><i class="ph-game-controller-fill text-blue-500 mr-2"></i> ${personalizedQuestion}</h3>
+                <form id="activity-form" data-activity-type="${activity.type}">`;
+        if (activity.type === 'mcq') {
+            activity.options.forEach((option) => {
+                activityHTML += `
+                    <div class="mb-2">
+                        <label class="flex items-center p-3 rounded-lg border border-gray-200 hover:bg-blue-50 cursor-pointer transition-colors">
+                            <input type="radio" name="answer" value="${option}" class="mr-3 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300">
+                            <span>${option}</span>
+                        </label>
+                    </div>`;
+            });
+        } else if (activity.type === 'fill-in-blank') {
+            activityHTML += `<input type="text" id="blank-answer" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400" placeholder="Escribe tu respuesta aquí...">`;
+        }
+        activityHTML += `
+                    <button type="submit" class="mt-4 w-full accent-bg text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 transition-all duration-200 shadow-sm hover:shadow-md">Comprobar Respuesta</button>
+                    <div id="feedback-area" class="mt-4 p-3 rounded-lg text-sm font-medium text-center"></div>
+                </form>
+            </div>`;
+        return activityHTML;
+    }
+
+    function renderFinalScreen() {
+        return `
+            <div id="final-screen" class="mt-10 p-8 border-4 border-dashed border-green-400 bg-green-50 rounded-lg text-center animate-fade-in">
+                <i class="ph-sparkle-fill text-6xl text-green-500 mb-4"></i>
+                <h2 class="text-2xl font-bold text-gray-800">¡Felicidades, ${user.nickname}!</h2>
+                <p class="text-gray-600 mt-2">Has concluido exitosamente el curso de preparación del <strong>SICAD</strong>.</p>
+                <p class="text-gray-800 font-semibold my-4">¡Estás un paso más cerca de ser un experto!</p>
+                <p class="text-gray-600">Ahora, el siguiente paso es realizar el examen en la plataforma oficial para obtener tu constancia.</p>
+                <a href="https://tramiteselectronicos04.cofepris.gob.mx/sicad/(S(uac0z012die1cpzpuoelwnkn))/WebMain.aspx" target="_blank" class="mt-6 inline-block w-full max-w-xs bg-green-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-green-700 transition-all duration-200 shadow-lg hover:shadow-xl">
+                    Realiza el examen para obtener tu constancia
+                </a>
+                <button id="restart-course-btn" class="mt-8 bg-gray-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-gray-700 transition-all duration-200 shadow-sm hover:shadow-md flex items-center justify-center mx-auto text-sm">
+                    <i class="ph-arrow-counter-clockwise-bold mr-2"></i> Iniciar con otro usuario
+                </button>
+            </div>`;
+    }
+
+    function selectTopic(topicId) {
+        currentTopicId = topicId;
+        renderTimeline();
+        renderContent();
+        renderNavigation();
+    }
+
+    function handleActivitySubmit(e) {
+        e.preventDefault();
+        const form = e.target;
+        const type = form.dataset.activityType;
+        const topic = courseData.flatMap(m => m.topics).find(t => t.id === currentTopicId);
+        const feedbackArea = document.getElementById('feedback-area');
+        let isCorrect = false;
+        if (type === 'mcq') {
+            const selected = form.querySelector('input[name="answer"]:checked');
+            if (!selected) {
+                feedbackArea.textContent = 'Por favor, selecciona una opción.';
+                feedbackArea.className = 'mt-4 p-3 rounded-lg text-sm font-medium text-center bg-yellow-100 text-yellow-800';
+                return;
+            }
+            isCorrect = selected.value === topic.activity.answer;
+        } else if (type === 'fill-in-blank') {
+            const userAnswer = document.getElementById('blank-answer').value.trim();
+            isCorrect = userAnswer.toLowerCase() === topic.activity.answer.toLowerCase();
+        }
+        if (isCorrect) {
+            feedbackArea.innerHTML = '<i class="ph-check-circle-fill"></i> ¡Correcto! Buen trabajo.';
+            feedbackArea.className = 'mt-4 p-3 rounded-lg text-sm font-medium text-center bg-green-100 text-green-800';
+            form.querySelector('button[type="submit"]').disabled = true;
+            updateProgress();
+        } else {
+            feedbackArea.innerHTML = `<i class="ph-x-circle-fill"></i> Incorrecto. Revisa el contenido y vuelve a intentarlo.`;
+            feedbackArea.className = 'mt-4 p-3 rounded-lg text-sm font-medium text-center bg-red-100 text-red-800';
+        }
+    }
+
+    function updateProgress() {
+        progress[currentTopicId].completed = true;
+        const allTopics = courseData.flatMap(m => m.topics);
+        const currentIndex = allTopics.findIndex(t => t.id === currentTopicId);
+        if (currentIndex < allTopics.length - 1) {
+            const nextTopicId = allTopics[currentIndex + 1].id;
+            progress[nextTopicId].unlocked = true;
+            setTimeout(() => selectTopic(nextTopicId), 1500);
+        } else {
+            showConfetti();
+        }
+        renderNavigation();
+        renderTimeline();
+    }
+    
+    function showConfetti() {
+        confettiContainer.innerHTML = '';
+        for (let i = 0; i < 100; i++) {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.style.left = Math.random() * 100 + 'vw';
+            confetti.style.animationDelay = Math.random() * 5 + 's';
+            confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
+            confettiContainer.appendChild(confetti);
+        }
+    }
+
+    fabQA.addEventListener('click', () => qaModal.classList.replace('hidden', 'flex'));
+    qaModal.querySelector('.close-modal-btn').addEventListener('click', () => qaModal.classList.replace('flex', 'hidden'));
+    qaSubmitBtn.addEventListener('click', handleQASubmit);
+    
+    async function handleQASubmit() {
+        const question = qaPromptInput.value.trim();
+        if (!question) return;
+        const btn = qaSubmitBtn;
+        const btnText = btn.querySelector('.btn-text');
+        const spinner = btn.querySelector('i');
+        btnText.textContent = 'Pensando...';
+        spinner.classList.remove('hidden');
+        btn.disabled = true;
+        qaResponseArea.innerHTML = 'Generando respuesta...';
+        const system_prompt = `Eres un asistente experto en la normativa de dispensación de medicamentos en México. Tu fuente principal de conocimiento es el documento SICAD que se te proporciona a continuación.
+Tu tarea es responder las preguntas del usuario siguiendo estas reglas:
+1.  Primero, busca la respuesta EXCLUSIVAMENTE dentro del "CONTEXTO DEL DOCUMENTO SICAD".
+2.  Si encuentras la respuesta en el documento, comienza tu respuesta con la frase: "Basado en el documento SICAD," y luego proporciona la información encontrada.
+3.  Si la respuesta NO se encuentra en el documento, intenta responder usando tu conocimiento general, PERO OBLIGATORIAMENTE debes comenzar tu respuesta con la frase: "Esta información no se encuentra específicamente en el documento SICAD, pero en un contexto general,".
+4.  Mantén un tono claro, conciso y profesional.
+
+CONTEXTO DEL DOCUMENTO SICAD:
+---
+${SICAD_FULL_TEXT}
+---`;
+        try {
+            if (GEMINI_API_KEY === 'AIzaSyA6Dn0VdZah466S2pPAnIbCBvb68H6Ceqc') {
+                throw new Error("API Key no configurada.");
+            }
+            const response = await fetch(GEMINI_API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts: [{ text: `${system_prompt} PREGUNTA DEL USUARIO: ${question}` }] }] })
+            });
+            if (!response.ok) throw new Error(`Error en la API: ${response.statusText}`);
+            const data = await response.json();
+            const text = data.candidates[0].content.parts[0].text;
+            qaResponseArea.innerHTML = text.replace(/\n/g, '<br>');
+        } catch (error) {
+            console.error(error);
+            let errorMessage = "Lo siento, ocurrió un error al procesar tu pregunta.";
+            if (error.message.includes("API Key")) {
+                errorMessage = "Error de configuración: La clave de la API de Gemini no ha sido añadida al código. Por favor, edita el archivo HTML y reemplaza 'TU_API_KEY_DE_GEMINI' con tu clave real.";
+            }
+            qaResponseArea.innerHTML = `<span class="text-red-600 font-semibold">${errorMessage}</span>`;
+        } finally {
+            btnText.textContent = 'Consultar al Experto ✨';
+            spinner.classList.add('hidden');
+            btn.disabled = false;
+        }
+    }
+});
+</script>
+
+</body>
+</html>
